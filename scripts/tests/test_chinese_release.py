@@ -13,6 +13,24 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/chinese-apk.yml"
+
+
+class ChineseWorkflowTriggerTest(unittest.TestCase):
+    def test_every_push_has_an_independent_concurrency_group(self):
+        header = WORKFLOW.read_text().split("\njobs:\n", 1)[0]
+        self.assertIn("group: chinese-apk-${{ github.run_id }}", header)
+        self.assertIn("cancel-in-progress: false", header)
+        self.assertNotIn("group: chinese-apk-${{ github.ref }}", header)
+
+    def test_push_trigger_has_no_path_filter_or_schedule(self):
+        header = WORKFLOW.read_text().split("\njobs:\n", 1)[0]
+        self.assertIn("  push:\n    branches:\n      - main\n      - feature/zh-cn-localization", header)
+        self.assertIn("  workflow_dispatch:", header)
+        self.assertNotIn("    paths:", header)
+        self.assertNotIn("    paths-ignore:", header)
+        self.assertNotIn("  schedule:", header)
+
+
 FAKE_GH = r'''#!/usr/bin/env python3
 import json, os, pathlib, shutil, sys
 p = pathlib.Path(os.environ["FAKE_STATE"])
@@ -205,3 +223,4 @@ class ChineseReleaseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -6,15 +6,13 @@ on:
     branches:
       - main
       - feature/zh-cn-localization
-    paths:
-      - '**'
-      - '.github/workflows/chinese-apk.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: chinese-apk-${{ github.ref }}
+  # Keep each push independent so a newer pending run cannot replace an older one.
+  group: chinese-apk-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -256,3 +254,4 @@ jobs:
           jq -e --arg sha "$GITHUB_SHA" '.object.type == "commit" and .object.sha == $sha' "$TEMP/tag.json" > /dev/null
           URL="$(jq -r '.html_url' "$TEMP/release.json")"
           printf '### Published Chinese APK\n\n- Release: %s\n- APK SHA-256: `%s`\n' "$URL" "$APK_SHA256" >> "$GITHUB_STEP_SUMMARY"
+
